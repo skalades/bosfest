@@ -1,0 +1,144 @@
+@import 'tailwindcss';
+@import './landing.css';
+@import './bracket.css';
+@import './admin.css';
+@import './admin-mobile.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-bosfest-navy: #101d3b;
+    --color-bosfest-navy-hover: #294070;
+    --color-bosfest-blue: #315de8;
+    --color-bosfest-pale: #f4f7fc;
+    --color-bosfest-line: #e4e9f2;
+    --color-bosfest-muted: #71809a;
+    --color-bosfest-green: #168b67;
+    --color-bosfest-red: #d94d56;
+}
+
+:root {
+    --navy: #101d3b;
+    --blue: #315de8;
+    --pale: #f4f7fc;
+    --line: #e4e9f2;
+    --muted: #71809a;
+    --green: #168b67;
+    --red: #d94d56;
+}
+
+body {
+    background-color: var(--pale);
+    color: #192744;
+    font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Interactive Bracket Board styles live in ./bracket.css */
+
+/* Best Supporter Sticky Grid */
+.supporter-scroll {
+    overflow: auto;
+    max-height: 66vh;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.supporter-grid {
+    min-width: 1100px;
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.supporter-grid th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #3b4fb8;
+    color: #ffffff;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 10px 6px;
+}
+
+.supporter-grid td {
+    border-right: 1px solid #e2e6ee;
+    border-bottom: 1px solid #e2e6ee;
+    padding: 6px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.supporter-grid tr:nth-child(even) td {
+    background: #f8fafd;
+}
+
+/* Official A4 Landscape Match Report */
+.report-paper {
+    width: 1120px;
+    min-width: 1120px;
+    background: #ffffff;
+    color: #192744;
+    margin: 0 auto;
+    padding: 20px 24px;
+    box-shadow: 0 5px 22px rgba(20, 36, 73, 0.09);
+    font-size: 11px;
+    line-height: 1.3;
+    transform-origin: top left;
+}
+
+.report-paper table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 9.5px;
+}
+
+.report-paper th,
+.report-paper td {
+    border: 1px solid #8190aa;
+    padding: 3px 5px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.report-paper th {
+    background: #f1f5fa;
+    color: #243756;
+    font-weight: 700;
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+    }
+
+    .report-frame {
+        padding: 0 !important;
+        border: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+    }
+
+    .report-paper {
+        width: 100% !important;
+        min-width: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        zoom: 0.84 !important;
+    }
+}

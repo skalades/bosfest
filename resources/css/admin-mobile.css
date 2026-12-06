@@ -1,0 +1,207 @@
+/* ============================================================================
+   BOSFEST / STM CUP — Dedicated Mobile UI Layer for Panel Management (< 1024px)
+   Touch-first ergonomics, safe-area insets, bottom tab bar & native sheets.
+   ============================================================================ */
+
+:root {
+    --adm-safe-top: env(safe-area-inset-top, 0px);
+    --adm-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --adm-mobile-top-h: 56px;
+    --adm-mobile-nav-h: 64px;
+}
+
+/* --- Mobile App Chrome & Safe-Area Layout --- */
+@media (max-width: 1023.98px) {
+    html {
+        -webkit-tap-highlight-color: transparent;
+        scroll-padding-top: calc(var(--adm-mobile-top-h) + var(--adm-safe-top) + 12px);
+    }
+
+    body.adm-panel-body {
+        overscroll-behavior-y: contain;
+    }
+
+    /* Prevent iOS Safari zoom on input focus while maintaining compact Swiss aesthetic */
+    .adm-panel-body .adm-input,
+    .adm-panel-body .adm-select,
+    .adm-panel-body .adm-textarea {
+        font-size: 16px;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: 12px;
+    }
+
+    .adm-panel-body .adm-input-sm,
+    .adm-panel-body .adm-select-sm {
+        font-size: 14px;
+        min-height: 40px;
+        padding: 8px 11px;
+        border-radius: 10px;
+    }
+
+    .adm-panel-body button,
+    .adm-panel-body a {
+        touch-action: manipulation;
+    }
+
+    .adm-panel-body .adm-segmented {
+        max-width: 100%;
+        overflow-x: auto;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .adm-panel-body .adm-segmented::-webkit-scrollbar {
+        display: none;
+    }
+
+    .adm-panel-body .adm-segmented-btn {
+        min-height: 36px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+}
+
+/* --- Mobile Top App Bar --- */
+.adm-mobile-topbar {
+    padding-top: var(--adm-safe-top);
+    height: calc(var(--adm-mobile-top-h) + var(--adm-safe-top));
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid #e4e9f2;
+    box-shadow: 0 1px 8px rgba(14, 26, 53, 0.04);
+}
+
+/* --- Mobile Fixed Bottom Tab Bar --- */
+.adm-mobile-tabbar {
+    padding-bottom: var(--adm-safe-bottom);
+    min-height: calc(var(--adm-mobile-nav-h) + var(--adm-safe-bottom));
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid #dfe6f2;
+    box-shadow: 0 -6px 24px -10px rgba(14, 26, 53, 0.14);
+}
+
+.adm-mobile-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 6px 4px;
+    border-radius: 12px;
+    color: #64748b;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    transition: color 150ms ease, transform 120ms ease;
+    cursor: pointer;
+    user-select: none;
+}
+
+.adm-mobile-tab:active {
+    transform: scale(0.94);
+}
+
+.adm-mobile-tab.is-active {
+    color: var(--blue);
+}
+
+.adm-mobile-tab-pill {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 28px;
+    border-radius: 9999px;
+    transition: background-color 150ms ease;
+}
+
+.adm-mobile-tab.is-active .adm-mobile-tab-pill {
+    background-color: #edf2ff;
+}
+
+/* --- Bottom Clearance for Main Content & Sticky Bars --- */
+.adm-mobile-main-pad {
+    padding-bottom: calc(var(--adm-mobile-nav-h) + var(--adm-safe-bottom) + 22px);
+}
+
+.adm-mobile-sticky-bar {
+    bottom: calc(var(--adm-mobile-nav-h) + var(--adm-safe-bottom) + 12px);
+}
+
+.adm-mobile-toast {
+    bottom: calc(var(--adm-mobile-nav-h) + var(--adm-safe-bottom) + 12px);
+}
+
+@media (min-width: 1024px) {
+    .adm-mobile-main-pad {
+        padding-bottom: 1.75rem;
+    }
+
+    .adm-mobile-sticky-bar {
+        bottom: 1rem;
+    }
+
+    .adm-mobile-toast {
+        bottom: 1.25rem;
+    }
+}
+
+/* --- Native Bottom Sheet Surface --- */
+.adm-sheet-panel {
+    padding-bottom: calc(var(--adm-safe-bottom) + 16px);
+    box-shadow: 0 -18px 46px -12px rgba(9, 18, 38, 0.34);
+}
+
+.adm-sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 9999px;
+    background-color: #cbd5e1;
+    margin: 0 auto;
+}
+
+/* --- Mobile Live Match Sticky Mini Scoreboard --- */
+.adm-live-sticky-strip {
+    top: calc(var(--adm-mobile-top-h) + var(--adm-safe-top));
+}
+
+/* --- Touch Action Card (Live Match Event Buttons) --- */
+.adm-touch-event-btn {
+    min-height: 52px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 12px;
+    transition: transform 110ms ease, background-color 140ms ease, opacity 140ms ease;
+    cursor: pointer;
+}
+
+.adm-touch-event-btn:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.adm-touch-event-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+@media print {
+    .adm-mobile-topbar,
+    .adm-mobile-tabbar,
+    .adm-sheet-panel {
+        display: none !important;
+    }
+
+    .adm-mobile-main-pad {
+        padding-bottom: 0 !important;
+    }
+}
