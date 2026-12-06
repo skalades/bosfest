@@ -164,6 +164,7 @@
                     <div
                         data-arena-3d
                         data-arena-live="{{ ($stats['live_matches'] ?? 0) > 0 ? 'true' : 'false' }}"
+                        data-arena-logo="{{ $tournament?->logoUrl() ?? '' }}"
                         class="arena-3d-viewport w-full h-[300px] sm:h-[350px] lg:h-[370px]"
                         role="img"
                         aria-label="Visualisasi 3D interaktif lapangan dan bola futsal STM CUP"

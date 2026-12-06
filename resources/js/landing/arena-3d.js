@@ -10,7 +10,7 @@ import * as THREE from 'three';
 const BALL_RADIUS = 0.17;
 const SLAB_HEIGHT = 0.2;
 const SURFACE_Y = SLAB_HEIGHT / 2;
-const BASE_BALL_Y = SURFACE_Y + BALL_RADIUS + 0.01;
+const BASE_BALL_Y = SURFACE_Y + BALL_RADIUS + 0.019;
 const COURT_W = 8.4;
 const COURT_D = 4.6;
 
@@ -580,6 +580,72 @@ export function initArena3D() {
     const rightGoal = createFutsalGoal('right', courtW, surfaceY);
     arenaGroup.add(leftGoal.group, rightGoal.group);
 
+    // Center-court painted tournament emblem (inside 0.92 center circle)
+    let centerLogoTex = null;
+    const logoUrl = (container.dataset.arenaLogo || '').trim();
+    if (logoUrl) {
+        const logoLoader = new THREE.TextureLoader();
+        logoLoader.setCrossOrigin('anonymous');
+        logoLoader.load(
+            logoUrl,
+            (tex) => {
+                if (disposed) {
+                    tex.dispose();
+                    return;
+                }
+                centerLogoTex = tex;
+                tex.colorSpace = THREE.SRGBColorSpace;
+                tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+                tex.minFilter = THREE.LinearMipmapLinearFilter;
+                tex.magFilter = THREE.LinearFilter;
+
+                // Subtle center-circle acrylic fill so the halfway line frames the emblem cleanly
+                const backingGeo = new THREE.CircleGeometry(0.905, 64);
+                const backingMat = new THREE.MeshStandardMaterial({
+                    color: 0x112246,
+                    roughness: 0.38,
+                    metalness: 0.18,
+                    transparent: true,
+                    opacity: 0.92,
+                    depthWrite: false,
+                });
+                const backingMesh = new THREE.Mesh(backingGeo, backingMat);
+                backingMesh.rotation.x = -Math.PI / 2;
+                backingMesh.position.set(0, surfaceY + 0.0142, 0);
+                arenaGroup.add(backingMesh);
+
+                const imgW = tex.image?.naturalWidth || tex.image?.width || 1;
+                const imgH = tex.image?.naturalHeight || tex.image?.height || 1;
+                const aspect = imgW / Math.max(1, imgH);
+                const maxDiameter = 1.56;
+                const logoW = aspect >= 1 ? maxDiameter : maxDiameter * aspect;
+                const logoH = aspect >= 1 ? maxDiameter / aspect : maxDiameter;
+
+                const logoGeo = new THREE.PlaneGeometry(logoW, logoH);
+                const logoMat = new THREE.MeshStandardMaterial({
+                    map: tex,
+                    transparent: true,
+                    alphaTest: 0.02,
+                    opacity: 0.95,
+                    roughness: 0.34,
+                    metalness: 0.12,
+                    depthWrite: false,
+                    polygonOffset: true,
+                    polygonOffsetFactor: -1,
+                });
+                const logoMesh = new THREE.Mesh(logoGeo, logoMat);
+                logoMesh.rotation.x = -Math.PI / 2;
+                logoMesh.position.set(0, surfaceY + 0.0148, 0);
+                arenaGroup.add(logoMesh);
+                renderer.render(scene, camera);
+            },
+            undefined,
+            () => {
+                // Keep clean court markings if logo fails to load
+            },
+        );
+    }
+
     // Tactical passing trajectories
     const { group: trajGroup, trajectories } = createPassingTrajectories(accentColor, surfaceY);
     arenaGroup.add(trajGroup);
@@ -1021,6 +1087,7 @@ export function initArena3D() {
         colorTexture.dispose();
         bumpTexture.dispose();
         shadowTex.dispose();
+        if (centerLogoTex) centerLogoTex.dispose();
         renderer.dispose();
         if (canvas.parentNode === container) {
             container.removeChild(canvas);

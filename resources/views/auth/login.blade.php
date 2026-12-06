@@ -33,9 +33,13 @@
             {{-- Top Brand Wordmark --}}
             <div class="relative z-10 flex items-center justify-between">
                 <a href="{{ route('public.home') }}" class="inline-flex items-center gap-3 group">
-                    <span class="w-9 h-9 rounded-lg bg-[var(--blue)] grid place-items-center font-extrabold text-base text-white transition-transform duration-200 group-hover:scale-105">
-                        B
-                    </span>
+                    @if ($tournament?->logoUrl())
+                        <img src="{{ $tournament->logoUrl() }}" alt="Logo {{ $tournament->name }}" class="w-12 h-12 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)] transition-transform duration-200 group-hover:scale-105">
+                    @else
+                        <span class="w-10 h-10 rounded-lg bg-[var(--blue)] grid place-items-center font-extrabold text-base text-white transition-transform duration-200 group-hover:scale-105">
+                            B
+                        </span>
+                    @endif
                     <span class="leading-tight">
                         <span class="block text-sm font-extrabold tracking-[0.12em] uppercase">BOSFEST</span>
                         <span class="block text-[10px] font-medium tracking-[0.16em] uppercase text-[#8da2c9]">Sport Management</span>

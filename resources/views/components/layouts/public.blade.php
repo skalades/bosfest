@@ -26,12 +26,12 @@
         class="sticky top-0 z-40 text-white transition-all duration-300 border-b"
         :class="scrolled ? 'bg-[#070e1f]/90 backdrop-blur-xl border-white/10 shadow-[0_12px_36px_rgba(3,8,20,0.42)]' : 'bg-[#09132a] border-white/8'"
     >
-        <div class="max-w-7xl mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 lg:px-6 h-[72px] flex items-center justify-between gap-4">
             <a href="{{ route('public.home') }}" class="flex items-center gap-3 group">
                 @if ($activeTournament?->logoUrl())
-                    <img src="{{ $activeTournament->logoUrl() }}" alt="Logo {{ $activeTournament->name }}" class="w-9 h-9 rounded-xl object-contain bg-white/10 p-1 ring-1 ring-white/15 transition-transform duration-300 group-hover:scale-105">
+                    <img src="{{ $activeTournament->logoUrl() }}" alt="Logo {{ $activeTournament->name }}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0 drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-105">
                 @else
-                    <div class="w-9 h-9 rounded-xl bg-[var(--blue)] grid place-items-center font-display font-extrabold text-xl tracking-wide text-white shadow-[0_6px_20px_rgba(49,93,232,0.45)] transition-transform duration-300 group-hover:scale-105">
+                    <div class="w-11 h-11 rounded-xl bg-[var(--blue)] grid place-items-center font-display font-extrabold text-xl tracking-wide text-white shadow-[0_6px_20px_rgba(49,93,232,0.45)] transition-transform duration-300 group-hover:scale-105">
                         B
                     </div>
                 @endif
@@ -122,8 +122,12 @@
         <div class="max-w-7xl mx-auto px-4 lg:px-6 py-12">
             <div class="grid grid-cols-1 md:grid-cols-[1.5fr_1fr_1fr] gap-10 pb-9 border-b border-white/10">
                 <div>
-                    <div class="flex items-center gap-3 mb-3.5">
-                        <div class="w-9 h-9 rounded-xl bg-[var(--blue)] grid place-items-center font-display font-extrabold text-white text-lg">B</div>
+                    <div class="flex items-center gap-3.5 mb-3.5">
+                        @if ($activeTournament?->logoUrl())
+                            <img src="{{ $activeTournament->logoUrl() }}" alt="Logo {{ $activeTournament->name }}" class="w-12 h-12 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]">
+                        @else
+                            <div class="w-10 h-10 rounded-xl bg-[var(--blue)] grid place-items-center font-display font-extrabold text-white text-lg">B</div>
+                        @endif
                         <div>
                             <div class="font-display text-white font-extrabold tracking-wide uppercase text-xl leading-none">{{ $activeTournament->name ?? 'STM CUP 2026' }}</div>
                             <div class="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#758bb8] mt-0.5">BOSFEST Sport Management</div>

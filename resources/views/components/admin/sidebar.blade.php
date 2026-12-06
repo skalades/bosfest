@@ -22,7 +22,7 @@
     <div class="h-[68px] px-5 flex items-center justify-between gap-2 border-b border-white/[0.08] shrink-0">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 min-w-0 group">
             @if ($tournament?->logoUrl())
-                <img src="{{ $tournament->logoUrl() }}" alt="Logo {{ $tournament->name }}" class="w-9 h-9 rounded-xl object-contain bg-white/10 p-1 shrink-0 ring-1 ring-white/15">
+                <img src="{{ $tournament->logoUrl() }}" alt="Logo {{ $tournament->name }}" class="w-11 h-11 object-contain shrink-0 drop-shadow-[0_3px_10px_rgba(0,0,0,0.4)] transition-transform duration-150 group-hover:scale-105">
             @else
                 <div class="w-9 h-9 rounded-xl bg-[var(--blue)] grid place-items-center font-extrabold text-base text-white shrink-0 shadow-sm transition-transform duration-150 group-hover:scale-105">
                     B

@@ -22,7 +22,7 @@
         @if ($isDashboard)
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 min-w-0">
                 @if ($tournament?->logoUrl())
-                    <img src="{{ $tournament->logoUrl() }}" alt="Logo {{ $tournament->name }}" class="w-9 h-9 rounded-xl object-contain bg-[#0e1a35] p-1 shrink-0 shadow-xs">
+                    <img src="{{ $tournament->logoUrl() }}" alt="Logo {{ $tournament->name }}" class="w-10 h-10 object-contain shrink-0 drop-shadow-xs">
                 @else
                     <div class="w-9 h-9 rounded-xl bg-[#0e1a35] text-white grid place-items-center font-extrabold text-sm shrink-0 shadow-xs">
                         B
