@@ -910,7 +910,7 @@ export function initArena3D() {
             return;
         }
 
-        const dt = Math.min(timer.getDelta(), 0.05);
+        const dt = Math.max(0, Math.min(timer.getDelta(), 0.05));
         elapsed += dt;
 
         // Smooth camera preset interpolation + drag orbit + subtle pointer parallax
@@ -1043,7 +1043,7 @@ export function initArena3D() {
         // Gliding tactical pass pulses along splines
         if (!reducedMotion) {
             trajectories.forEach((tr) => {
-                const u = (elapsed * tr.speed + tr.offset) % 1;
+                const u = (((elapsed * tr.speed + tr.offset) % 1) + 1) % 1;
                 tr.curve.getPointAt(u, tr.pulse.position);
             });
         }

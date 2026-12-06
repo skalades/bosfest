@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class Tournament extends Model
@@ -124,7 +123,7 @@ class Tournament extends Model
             return $this->logo_path;
         }
 
-        return Storage::disk('public')->url($this->logo_path);
+        return '/storage/'.ltrim($this->logo_path, '/');
     }
 
     public function teams(): HasMany
