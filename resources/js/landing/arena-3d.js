@@ -826,23 +826,25 @@ export function initArena3D() {
     if (visibilityObserver) visibilityObserver.observe(container);
 
     // --- Animation Loop ---
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
     const orbitSpherical = new THREE.Spherical();
     const offsetVec = new THREE.Vector3();
     let rafId = 0;
     let elapsed = 0;
     let disposed = false;
 
-    const renderFrame = () => {
+    const renderFrame = (timestamp) => {
         if (disposed) return;
         rafId = window.requestAnimationFrame(renderFrame);
 
+        timer.update(timestamp);
+
         if (!isVisible || document.hidden) {
-            clock.getDelta();
             return;
         }
 
-        const dt = Math.min(clock.getDelta(), 0.05);
+        const dt = Math.min(timer.getDelta(), 0.05);
         elapsed += dt;
 
         // Smooth camera preset interpolation + drag orbit + subtle pointer parallax
@@ -996,6 +998,7 @@ export function initArena3D() {
         disposed = true;
         window.clearTimeout(badgeTimer);
         if (rafId) window.cancelAnimationFrame(rafId);
+        timer.dispose();
         if (resizeObserver) resizeObserver.disconnect();
         if (visibilityObserver) visibilityObserver.disconnect();
         viewButtons.forEach((btn) => btn.removeEventListener('click', onViewClick));
