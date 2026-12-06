@@ -166,7 +166,29 @@
 
             <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#758bb8]">
                 <div>&copy; {{ date('Y') }} <strong class="text-white">{{ $activeTournament->name ?? 'STM CUP 2026' }}</strong> · All rights reserved.</div>
-                <div class="font-mono-tech text-[10px] uppercase tracking-[0.12em]">Powered by <strong class="text-white">BOSFEST Sport Management</strong></div>
+                <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2">
+                    <div class="font-mono-tech text-[10px] uppercase tracking-[0.12em]">
+                        Powered by <strong class="text-white">BOSFEST Sport Management</strong>
+                    </div>
+                    <span class="hidden sm:inline-block h-3.5 w-px bg-white/15" aria-hidden="true"></span>
+                    <a
+                        href="https://nadirlabs.net"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="group inline-flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#8da2c9] hover:text-white transition-colors"
+                        title="Dibuat oleh Nadir Labs — nadirlabs.net"
+                    >
+                        <span>Built by</span>
+                        <img
+                            src="{{ asset('images/nadir-logo.png') }}"
+                            alt="Nadir Labs"
+                            class="h-3.5 w-auto object-contain opacity-90 group-hover:opacity-100 transition-opacity"
+                            loading="lazy"
+                        >
+                        <span class="text-[#758bb8] group-hover:text-[#d4f653] transition-colors lowercase tracking-[0.06em]">nadirlabs.net</span>
+                        <i data-lucide="arrow-up-right" class="w-3 h-3 text-[#758bb8] group-hover:text-[#d4f653] transition-colors"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </footer>
