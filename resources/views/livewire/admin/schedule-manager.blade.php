@@ -124,6 +124,18 @@
                         <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                         <span>Cetak Jadwal</span>
                     </x-ui.button>
+                    @if ($canResetMatches && $selectedMatch)
+                        <x-ui.button
+                            variant="danger"
+                            wire:click="resetMatch({{ $selectedMatch->id }})"
+                            wire:confirm="Reset Match #{{ $selectedMatch->match_number }} ({{ $selectedMatch->teamDisplayName('home') }} vs {{ $selectedMatch->teamDisplayName('away') }})? Skor, penalti, timer, seluruh kejadian, dan pengesahan akan dikembalikan ke 0:0."
+                            :disabled="$selectedMatch->is_locked || ! $selectedMatch->hasResettableState()"
+                            title="{{ $selectedMatch->is_locked ? 'Buka kunci laporan terlebih dahulu' : ($selectedMatch->hasResettableState() ? 'Reset pertandingan ke kondisi awal' : 'Pertandingan masih dalam kondisi awal') }}"
+                        >
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Reset Pertandingan</span>
+                        </x-ui.button>
+                    @endif
                 </div>
             </div>
 
@@ -299,6 +311,20 @@
                                         Atur
                                     </button>
                                 @endcan
+                                @if ($canResetMatches)
+                                    @php $canResetRow = ! $m->is_locked && $m->hasResettableState(); @endphp
+                                    <button
+                                        type="button"
+                                        wire:click="resetMatch({{ $m->id }})"
+                                        wire:confirm="Reset Match #{{ $m->match_number }} ({{ $m->teamDisplayName('home') }} vs {{ $m->teamDisplayName('away') }})? Skor, penalti, timer, seluruh kejadian, dan pengesahan akan dikembalikan ke 0:0."
+                                        @disabled(! $canResetRow)
+                                        title="{{ $m->is_locked ? 'Buka kunci laporan terlebih dahulu' : ($canResetRow ? 'Reset pertandingan ke kondisi awal' : 'Pertandingan masih dalam kondisi awal') }}"
+                                        class="inline-flex items-center gap-1 rounded-xl border border-[#fecdd3] bg-[#fff1f2] px-3 py-1.5 text-xs font-bold text-[#be2c38] hover:bg-[#ffe4e6] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+                                    >
+                                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                        <span>Reset</span>
+                                    </button>
+                                @endif
                                 <a href="{{ route('admin.live', ['match' => $m->match_number]) }}" class="rounded-xl bg-[#edf2ff] px-3 py-1.5 text-xs font-extrabold text-[#284ec7] hover:bg-[#dce6ff]">
                                     Live →
                                 </a>
@@ -360,6 +386,20 @@
                                                 Atur
                                             </button>
                                         @endcan
+                                        @if ($canResetMatches)
+                                            @php $canResetRow = ! $m->is_locked && $m->hasResettableState(); @endphp
+                                            <button
+                                                type="button"
+                                                wire:click="resetMatch({{ $m->id }})"
+                                                wire:confirm="Reset Match #{{ $m->match_number }} ({{ $m->teamDisplayName('home') }} vs {{ $m->teamDisplayName('away') }})? Skor, penalti, timer, seluruh kejadian, dan pengesahan akan dikembalikan ke 0:0."
+                                                @disabled(! $canResetRow)
+                                                title="{{ $m->is_locked ? 'Buka kunci laporan terlebih dahulu' : ($canResetRow ? 'Reset pertandingan ke kondisi awal' : 'Pertandingan masih dalam kondisi awal') }}"
+                                                class="inline-flex items-center gap-1 rounded-lg border border-[#fecdd3] bg-[#fff1f2] px-2.5 py-1 text-[11.5px] font-bold text-[#be2c38] hover:bg-[#ffe4e6] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                                            >
+                                                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                                                <span>Reset</span>
+                                            </button>
+                                        @endif
                                         <a href="{{ route('admin.live', ['match' => $m->match_number]) }}" class="rounded-lg bg-[#edf2ff] px-2.5 py-1 text-[11.5px] font-extrabold text-[#284ec7] hover:bg-[#dce6ff]">
                                             Live →
                                         </a>

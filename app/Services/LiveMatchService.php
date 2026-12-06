@@ -133,6 +133,64 @@ class LiveMatchService
         return $updated;
     }
 
+    public function reset(GameMatch $match, ?User $actor = null): GameMatch
+    {
+        $updated = DB::transaction(function () use ($match, $actor) {
+            $locked = GameMatch::whereKey($match->id)->lockForUpdate()->with('tournament')->firstOrFail();
+            $this->ensureUnlocked($locked);
+
+            $snapshot = [
+                'home_score' => (int) $locked->home_score,
+                'away_score' => (int) $locked->away_score,
+                'pen_home' => (int) $locked->pen_home,
+                'pen_away' => (int) $locked->pen_away,
+                'status' => $locked->status->value,
+                'stage' => $locked->stage->value,
+                'was_approved' => (bool) $locked->is_approved,
+                'events_deleted' => $locked->events()->count(),
+            ];
+
+            $locked->events()->delete();
+
+            $locked->update([
+                'home_score' => 0,
+                'away_score' => 0,
+                'pen_home' => 0,
+                'pen_away' => 0,
+                'status' => $locked->scheduled_date ? MatchStatus::SCHEDULED : MatchStatus::UNSCHEDULED,
+                'stage' => MatchStage::NOT_STARTED,
+                'started_at' => null,
+                'timer_resumed_at' => null,
+                'elapsed_seconds' => 0,
+                'dsp_locked_at' => null,
+                'is_approved' => false,
+                'approved_by' => null,
+                'approved_at' => null,
+                'winner_team_id' => null,
+                'winner_decision' => null,
+                'winner_source' => null,
+                'winner_updated_at' => null,
+                'public_result' => false,
+            ]);
+
+            $this->bracket->propagateFrom($locked);
+
+            $this->audit->log(
+                "Mereset pertandingan Match #{$locked->match_number}",
+                $actor,
+                $locked->tournament,
+                $locked,
+                $snapshot
+            );
+
+            return $locked->fresh();
+        });
+
+        LiveScoreboard::clearCache($updated->tournament_id);
+
+        return $updated;
+    }
+
     public function setStage(GameMatch $match, MatchStage $stage, ?User $actor = null): GameMatch
     {
         $updated = DB::transaction(function () use ($match, $stage, $actor) {

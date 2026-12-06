@@ -7,6 +7,7 @@
         $user = auth()->user();
         $isSuperAdmin = $user->hasRole('super_admin');
         $isStaffLead = $user->hasAnyRole(['super_admin', 'admin', 'match_commissioner']);
+        $canResetMatches = $user->canAny(['operate_live_match', 'judge_match', 'override_winner']);
     @endphp
 
     {{-- Architectural Navy Command Banner --}}
@@ -148,6 +149,26 @@
                                         <x-ui.badge :variant="$m->statusVariant()" :dot="$m->status->value === 'live'">
                                             {{ $m->statusLabel() }}
                                         </x-ui.badge>
+                                        @if ($canResetMatches)
+                                            @php $canResetRow = ! $m->is_locked && $m->hasResettableState(); @endphp
+                                            <form
+                                                method="POST"
+                                                action="{{ route('admin.matches.reset', $m) }}"
+                                                onsubmit="return confirm('Reset Match #{{ $m->match_number }}? Skor, penalti, timer, seluruh kejadian, dan pengesahan akan dikembalikan ke 0:0.');"
+                                                class="inline-flex"
+                                            >
+                                                @csrf
+                                                <button
+                                                    type="submit"
+                                                    @disabled(! $canResetRow)
+                                                    title="{{ $m->is_locked ? 'Buka kunci laporan terlebih dahulu' : ($canResetRow ? 'Reset pertandingan ke kondisi awal' : 'Pertandingan masih dalam kondisi awal') }}"
+                                                    class="inline-flex items-center gap-1 rounded-lg border border-[#fecdd3] bg-[#fff1f2] px-2.5 py-1 text-xs font-bold text-[#be2c38] hover:bg-[#ffe4e6] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                                                >
+                                                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                                                    <span>Reset</span>
+                                                </button>
+                                            </form>
+                                        @endif
                                         <a href="{{ route('admin.live', ['match' => $m->match_number]) }}" class="inline-flex items-center gap-1 rounded-lg bg-[#edf2ff] px-2.5 py-1 text-xs font-extrabold text-[#284ec7] hover:bg-[#dce6ff] transition-colors">
                                             <span>Buka</span>
                                             <i data-lucide="arrow-right" class="w-3 h-3"></i>

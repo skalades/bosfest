@@ -94,8 +94,13 @@ class LiveMatchConsole extends Component
             return;
         }
 
-        $isJudgeAction = in_array($action, ['approve', 'lock', 'correct'], true);
-        if (! auth()->user()->can($isJudgeAction ? 'judge' : 'operate', $match)) {
+        $ability = match (true) {
+            $action === 'reset' => 'reset',
+            in_array($action, ['approve', 'lock', 'correct'], true) => 'judge',
+            default => 'operate',
+        };
+
+        if (! auth()->user()->can($ability, $match)) {
             $this->dispatch('toast', message: 'Anda tidak memiliki hak akses untuk tindakan ini.', variant: 'error');
 
             return;
@@ -115,6 +120,7 @@ class LiveMatchConsole extends Component
                 'pause' => $service->pause($match, auth()->user()),
                 'resume' => $service->resume($match, auth()->user()),
                 'finish' => $service->finish($match, auth()->user()),
+                'reset' => $service->reset($match, auth()->user()),
                 'first_half' => $service->setStage($match, MatchStage::FIRST_HALF, auth()->user()),
                 'half_time' => $service->setStage($match, MatchStage::HALF_TIME, auth()->user()),
                 'second_half' => $service->setStage($match, MatchStage::SECOND_HALF, auth()->user()),
@@ -124,6 +130,15 @@ class LiveMatchConsole extends Component
                 'lock' => $service->toggleLock($match, auth()->user()),
                 default => null,
             };
+
+            if ($action === 'reset') {
+                $this->refereeNoteHome = '';
+                $this->refereeNoteAway = '';
+                $this->dispatch('match-updated');
+                $this->dispatch('toast', message: "Pertandingan Match #{$match->match_number} berhasil direset ke kondisi awal.");
+
+                return;
+            }
 
             $this->dispatch('toast', message: "Aksi '{$action}' pada Match #{$match->match_number} tersimpan.");
         } catch (ValidationException $e) {

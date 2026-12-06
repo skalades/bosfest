@@ -50,4 +50,13 @@ class GameMatchPolicy
     {
         return $user->can('manage_publication');
     }
+
+    public function reset(User $user, GameMatch $match): bool
+    {
+        if (! $user->canAny(['operate_live_match', 'judge_match', 'override_winner'])) {
+            return false;
+        }
+
+        return $user->isAssignedToMatch($match);
+    }
 }

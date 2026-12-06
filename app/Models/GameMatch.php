@@ -171,6 +171,30 @@ class GameMatch extends Model
         return (bool) ($this->started_at || $this->is_approved || $this->status === MatchStatus::FINISHED || $this->status === MatchStatus::LIVE || $this->status === MatchStatus::PAUSED);
     }
 
+    public function hasResettableState(): bool
+    {
+        $eventsCount = $this->events_count ?? ($this->relationLoaded('events') ? $this->events->count() : null);
+
+        return (bool) (
+            $this->started_at !== null
+            || $this->timer_resumed_at !== null
+            || $this->elapsed_seconds > 0
+            || $this->home_score > 0
+            || $this->away_score > 0
+            || $this->pen_home > 0
+            || $this->pen_away > 0
+            || $this->is_approved
+            || $this->winner_team_id !== null
+            || $this->winner_decision !== null
+            || $this->winner_source !== null
+            || $this->dsp_locked_at !== null
+            || $this->public_result
+            || $this->stage !== MatchStage::NOT_STARTED
+            || in_array($this->status, [MatchStatus::LIVE, MatchStatus::PAUSED, MatchStatus::FINISHED, MatchStatus::POSTPONED], true)
+            || ($eventsCount !== null ? $eventsCount > 0 : $this->events()->exists())
+        );
+    }
+
     public function statusLabel(): string
     {
         return $this->is_approved ? 'Disahkan' : $this->status->label();

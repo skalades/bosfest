@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\BracketController;
 use App\Http\Controllers\Admin\ContentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MatchController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TeamController;
@@ -48,6 +49,7 @@ Route::prefix('admin')
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/live', [DashboardController::class, 'live'])->name('live');
         Route::get('/jadwal', [DashboardController::class, 'schedule'])->name('schedule');
+        Route::post('/pertandingan/{match}/reset', [MatchController::class, 'reset'])->name('matches.reset');
         Route::get('/bantuan', [DashboardController::class, 'help'])->name('help');
 
         Route::middleware('role:super_admin|admin|match_commissioner')->group(function () {

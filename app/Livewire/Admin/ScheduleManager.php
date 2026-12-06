@@ -7,6 +7,7 @@ use App\Enums\MatchStatus;
 use App\Enums\UserRole;
 use App\Models\GameMatch;
 use App\Models\Tournament;
+use App\Services\LiveMatchService;
 use App\Services\ScheduleService;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
@@ -219,13 +220,40 @@ class ScheduleManager extends Component
         }
     }
 
+    public function resetMatch(int $matchId, LiveMatchService $service): void
+    {
+        $tournament = Tournament::current();
+        $match = $tournament
+            ? GameMatch::where('tournament_id', $tournament->id)->with('tournament')->find($matchId)
+            : null;
+
+        if (! $match || ! auth()->user()->can('reset', $match)) {
+            $this->dispatch('toast', message: 'Anda tidak memiliki hak akses untuk mereset pertandingan ini.', variant: 'error');
+
+            return;
+        }
+
+        try {
+            $service->reset($match, auth()->user());
+
+            if ($this->selectedMatchId === $match->id) {
+                $this->selectMatch($match->id);
+            }
+
+            $this->dispatch('match-updated');
+            $this->dispatch('toast', message: "Pertandingan Match #{$match->match_number} berhasil direset ke kondisi awal.");
+        } catch (ValidationException $e) {
+            $this->dispatch('toast', message: collect($e->errors())->flatten()->first() ?? 'Gagal mereset pertandingan.', variant: 'error');
+        }
+    }
+
     public function render(ScheduleService $service)
     {
         $tournament = Tournament::current();
         $user = auth()->user();
 
         $allTournamentMatches = $tournament
-            ? $tournament->matches()->with(['homeTeam', 'awayTeam'])->get()
+            ? $tournament->matches()->with(['homeTeam', 'awayTeam'])->withCount('events')->get()
             : collect();
 
         $allMatches = $allTournamentMatches;
@@ -290,6 +318,8 @@ class ScheduleManager extends Component
         return view('livewire.admin.schedule-manager', [
             'tournament' => $tournament,
             'allMatches' => $allMatches,
+            'selectedMatch' => $allMatches->firstWhere('id', $this->selectedMatchId),
+            'canResetMatches' => $user->canAny(['operate_live_match', 'judge_match', 'override_winner']),
             'matches' => $filtered,
             'venues' => $venues,
             'conflicts' => $conflicts,

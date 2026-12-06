@@ -42,6 +42,8 @@
         @php
             $canOperate = auth()->user()->can('operate', $match);
             $canJudge = auth()->user()->can('judge', $match);
+            $canReset = auth()->user()->can('reset', $match);
+            $canBeReset = $match->hasResettableState();
             $locked = $match->is_locked;
             $eventCount = $match->events->count();
         @endphp
@@ -338,6 +340,16 @@
                         <x-ui.button variant="secondary" wire:click="runAction('pause')" :disabled="!$canOperate || $locked || !$isLive" class="w-full min-h-[44px]">Jeda</x-ui.button>
                         <x-ui.button variant="success" wire:click="runAction('resume')" :disabled="!$canOperate || $locked || $match->status->value !== 'paused'" class="w-full min-h-[44px]">Lanjutkan</x-ui.button>
                         <x-ui.button variant="danger" wire:click="runAction('finish')" wire:confirm="Selesaikan pertandingan ini?" :disabled="!$canOperate || $locked || !$match->started_at" class="w-full min-h-[44px]">Selesai</x-ui.button>
+                        <x-ui.button
+                            variant="danger"
+                            wire:click="runAction('reset')"
+                            wire:confirm="Reset Match #{{ $match->match_number }}? Skor, penalti, timer, seluruh kejadian/kartu, dan status pengesahan akan dikembalikan ke 0:0."
+                            :disabled="!$canReset || $locked || !$canBeReset"
+                            class="col-span-2 w-full min-h-[44px]"
+                        >
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset Pertandingan</span>
+                        </x-ui.button>
                     </div>
                 </div>
 
@@ -441,6 +453,17 @@
                         <x-ui.button size="sm" variant="secondary" wire:click="runAction('pause')" :disabled="!$canOperate || $locked || !$isLive">Jeda</x-ui.button>
                         <x-ui.button size="sm" variant="success" wire:click="runAction('resume')" :disabled="!$canOperate || $locked || $match->status->value !== 'paused'">Lanjutkan</x-ui.button>
                         <x-ui.button size="sm" variant="danger" wire:click="runAction('finish')" wire:confirm="Selesaikan pertandingan ini?" :disabled="!$canOperate || $locked || !$match->started_at">Selesai</x-ui.button>
+                        <x-ui.button
+                            size="sm"
+                            variant="danger"
+                            wire:click="runAction('reset')"
+                            wire:confirm="Reset Match #{{ $match->match_number }}? Skor, penalti, timer, seluruh kejadian/kartu, dan status pengesahan akan dikembalikan ke 0:0."
+                            :disabled="!$canReset || $locked || !$canBeReset"
+                            title="{{ $locked ? 'Buka kunci laporan terlebih dahulu' : ($canBeReset ? 'Reset pertandingan ke kondisi awal' : 'Pertandingan masih dalam kondisi awal') }}"
+                        >
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            <span>Reset</span>
+                        </x-ui.button>
                     </div>
                 </div>
 

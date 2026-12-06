@@ -505,13 +505,34 @@
 
                         <div class="flex items-center gap-2">
                             <template x-if="isAdmin">
-                                <a
-                                    :href="selectedMatchData.admin_url"
-                                    class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--blue)] text-white px-4 py-2 text-xs font-extrabold hover:opacity-95 shadow-sm"
-                                >
-                                    <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-                                    <span>Buka Live Console</span>
-                                </a>
+                                <div class="flex items-center gap-2">
+                                    @if ($isAdmin && auth()->user()?->canAny(['operate_live_match', 'judge_match', 'override_winner']))
+                                        <form
+                                            method="POST"
+                                            :action="selectedMatchData.reset_url"
+                                            @submit="if (!confirm('Reset Match #' + selectedMatchData.number + '? Skor, penalti, timer, seluruh kejadian, dan pengesahan akan dikembalikan ke 0:0.')) $event.preventDefault()"
+                                            class="inline-flex"
+                                        >
+                                            @csrf
+                                            <button
+                                                type="submit"
+                                                :disabled="selectedMatchData.is_locked || !selectedMatchData.can_reset"
+                                                :title="selectedMatchData.is_locked ? 'Buka kunci laporan terlebih dahulu' : (selectedMatchData.can_reset ? 'Reset pertandingan ke kondisi awal' : 'Pertandingan masih dalam kondisi awal')"
+                                                class="inline-flex items-center gap-1.5 rounded-xl border border-[#fecdd3] bg-[#fff1f2] hover:bg-[#ffe4e6] text-[#be2c38] px-3.5 py-2 text-xs font-extrabold transition disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                                            >
+                                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                                                <span>Reset</span>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <a
+                                        :href="selectedMatchData.admin_url"
+                                        class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--blue)] text-white px-4 py-2 text-xs font-extrabold hover:opacity-95 shadow-sm"
+                                    >
+                                        <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+                                        <span>Buka Live Console</span>
+                                    </a>
+                                </div>
                             </template>
                             <template x-if="!isAdmin">
                                 <div class="flex items-center gap-2">

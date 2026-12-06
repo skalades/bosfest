@@ -248,6 +248,7 @@ class BracketService
         /** @var Collection<int, GameMatch> $matches */
         $matches = $tournament->matches()
             ->with(['homeTeam', 'awayTeam', 'winnerTeam'])
+            ->withCount('events')
             ->get()
             ->keyBy('match_number');
 
@@ -319,12 +320,15 @@ class BracketService
                 'winning_side' => $winningSide,
                 'is_live' => $isLive,
                 'is_approved' => (bool) $match->is_approved,
+                'is_locked' => (bool) $match->is_locked,
+                'can_reset' => ! $publicOnly && $match->hasResettableState(),
                 'is_bye' => $match->isByeRound32(),
                 'status_label' => $isLive ? ('LIVE · '.$match->formattedTimer()) : $match->statusLabel(),
                 'date' => $schedDate ?? 'Jadwal menyusul',
                 'time' => $schedTime ?? '—',
                 'venue' => $match->venue ?: 'Lapangan Utama SMKN 2 Garut',
                 'admin_url' => route('admin.live', ['match' => $n]),
+                'reset_url' => ! $publicOnly ? route('admin.matches.reset', $match) : null,
                 'schedule_url' => route('public.schedule', ['q' => '#'.$n]),
                 'ticket_url' => route('public.tickets'),
             ];

@@ -16,7 +16,7 @@ class DashboardController extends Controller
     public function index(): View
     {
         $tournament = Tournament::current();
-        $matches = $tournament ? $tournament->matches()->with(['homeTeam', 'awayTeam'])->get() : collect();
+        $matches = $tournament ? $tournament->matches()->with(['homeTeam', 'awayTeam'])->withCount('events')->get() : collect();
         $user = auth()->user();
 
         $matchCount = $matches->count();
